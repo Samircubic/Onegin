@@ -1,6 +1,5 @@
-#!/bin/bash
-make clean
-clear
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
 make
-./main.exe text.txt output_text.txt
-make clean
+./onegin "${1:-text.txt}" "${2:-output.txt}"
