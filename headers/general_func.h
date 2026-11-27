@@ -55,7 +55,6 @@ void        creation_pointers_onegin        (onegin_t *data);
 /*
 все элементы связанные с переходом на новую строчку заменятются \0
 */
-void        resetting_transfers             (onegin_t *onegin_data);
 
 /*
 освобождает всю используемую память в программе

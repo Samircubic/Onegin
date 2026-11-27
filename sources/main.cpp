@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <math.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <string.h>
 #include <assert.h>
 #include <ctype.h>
@@ -14,8 +14,8 @@ int main (int argc, const char *argv[])
 {
     if (argc != 3)
     {
-        printf ("Invalid input, check the input format\n");
-        return 0;
+        fprintf (stderr, "Usage: %s INPUT OUTPUT\n", argv[0]);
+        return 1;
     }
 
     onegin_t *onegin_data = ctor_onegin ();                         // dtor

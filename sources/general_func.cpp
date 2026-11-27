@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <math.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <string.h>
 #include <assert.h>
 #include <ctype.h>
@@ -37,58 +37,31 @@ void measuring_the_number_lines (onegin_t *onegin_data)
     assert (onegin_data->text);
 
     for (int i = 0; i < onegin_data->len; i++)
-    {
-        if (onegin_data->text[i] == '\n')
-        {
-            onegin_data->number_lines += 1;
-        }
-    }
+        if (onegin_data->text[i] == '\n') onegin_data->number_lines++;
+
+    if (onegin_data->len > 0 && onegin_data->text[onegin_data->len - 1] != '\n')
+        onegin_data->number_lines++;
 }
 
 //----------------------------------------------------------------------
 
 void creation_pointers_onegin (onegin_t *onegin_data)
 {
-    assert (onegin_data);
-    assert (onegin_data->text);
-
-    onegin_data->pointers_to_lines = (pointers_start_end_t*) calloc ((unsigned int) onegin_data->number_lines, sizeof (pointers_start_end_t));
+    int count = onegin_data->number_lines;
+    onegin_data->pointers_to_lines = (pointers_start_end_t*) calloc (count ? count : 1, sizeof (pointers_start_end_t));
     assert (onegin_data->pointers_to_lines);
 
-    int j = 0;
-    int line_number = 0;
-    for (int i = 0; i < onegin_data->len - 1; i++)
+    char *start = onegin_data->text;
+    char *limit = start + onegin_data->len;
+    int line = 0;
+    for (char *p = start; p < limit; p++)
     {
-        if (onegin_data->text[i] == '\r')
-        {
-            if (onegin_data->text[i - 1] != ' ' && onegin_data->text[i - 1] != '\r' && onegin_data->text[i - 1] != '\0') //FIXME
-            {
-                onegin_data->pointers_to_lines[line_number].pointers_to_lines_start = &onegin_data->text[i - j];
-                onegin_data->pointers_to_lines[line_number].pointers_to_lines_end   = &onegin_data->text[i - 1];
-                line_number++;
-                j = -2; //TODO const func skip_symbols()
-            }
-            else
-            {
-                onegin_data->number_lines--;
-            }
-        }
-        j++;
-    }
-
-    resetting_transfers (onegin_data); //TODO вынести в другое место
-}
-
-//----------------------------------------------------------------------
-
-void resetting_transfers (onegin_t *onegin_data)        //проблема с последней пустой строкой решилась через \0
-{
-    for (int i = 0; i < onegin_data->len; i++)
-    {
-        if (onegin_data->text[i] == '\r' || onegin_data->text[i] == '\n')
-        {
-            onegin_data->text[i] = '\0';
-        }
+        if (*p != '\n' && p + 1 != limit) continue;
+        char *end = *p == '\n' ? p : p + 1;
+        if (end > start && end[-1] == '\r') end--;
+        *end = '\0';
+        onegin_data->pointers_to_lines[line++] = {start, end};
+        start = p + 1;
     }
 }
 
